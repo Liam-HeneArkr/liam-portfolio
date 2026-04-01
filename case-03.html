@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LivePlus Livestream Hub — Liam</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+:root{
+  --bg:#0a0a0a;--bg2:#111113;--surface:#18181b;--surface2:#1f1f23;
+  --border:#27272a;--border2:rgba(255,255,255,.06);
+  --text:#fafafa;--muted:#71717a;--muted2:#a1a1aa;
+  --r:12px;
+}
+html.light{
+  --bg:#ffffff;--bg2:#f4f4f5;--surface:#fafafa;--surface2:#f0f0f1;
+  --border:#e4e4e7;--border2:rgba(0,0,0,.07);
+  --text:#09090b;--muted:#a1a1aa;--muted2:#52525b;
+  --nav-bg:rgba(255,255,255,.88);
+  --shadow:0 4px 24px rgba(0,0,0,.1);
+}
+html.light body{background:#ffffff;color:#09090b;}
+body{overflow-x:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:200;
+  display:flex;align-items:center;gap:1px;
+  background:rgba(10,10,10,.75);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:100px;
+  padding:6px 6px 6px 20px;
+  transition:background .3s,border-color .3s;
+  white-space:nowrap;
+}
+html.light nav{background:rgba(255,255,255,.85);border-color:#e4e4e7;}
+.nav-logo{text-decoration:none;display:flex;align-items:center;margin-right:12px;}
+.nav-back{font-size:13px;color:var(--muted2);text-decoration:none;padding:6px 14px;border-radius:100px;transition:all .2s;}
+.nav-back:hover{color:var(--text);background:rgba(255,255,255,.06);}
+html.light .nav-back:hover{background:rgba(0,0,0,.05);}
+.nav-case{font-size:13px;color:var(--muted);padding:6px 14px;border-radius:100px;font-family:'DM Mono',monospace;letter-spacing:.02em;}
+.nav-cta{font-size:13px;font-weight:500;padding:8px 18px;background:var(--text);color:#000;border-radius:100px;text-decoration:none;transition:all .2s;margin-left:8px;}
+html.light .nav-cta{color:#fff;}
+.nav-cta:hover{background:#e4e4e7;}
+
+/* ── HERO ── */
+.hero{
+  min-height:90vh;padding:140px 24px 80px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  max-width:1100px;margin:0 auto;position:relative;
+}
+.hero-bg{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.hero-inner{position:relative;z-index:1;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--border);border-radius:100px;
+  padding:5px 14px;font-size:12px;color:var(--muted2);
+  margin-bottom:28px;font-family:'DM Mono',monospace;letter-spacing:.04em;
+}
+.eyebrow-dot{width:5px;height:5px;border-radius:50%;animation:pulse 2s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-h1{
+  font-size:clamp(44px,6vw,80px);font-weight:800;
+  letter-spacing:-.04em;line-height:.96;margin-bottom:28px;
+  background:linear-gradient(180deg,#fff 40%,rgba(255,255,255,.4) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+html.light .hero-h1{background:linear-gradient(180deg,#09090b 40%,rgba(9,9,11,.5) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:16px;color:var(--muted2);max-width:560px;line-height:1.65;margin-bottom:48px;}
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:0;
+  border:1px solid var(--border);border-radius:var(--r);overflow:hidden;
+  width:fit-content;margin-bottom:40px;
+}
+.meta-item{padding:14px 28px;border-right:1px solid var(--border);text-align:left;}
+.meta-item:last-child{border-right:none;}
+.meta-label{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.meta-val{font-size:13px;color:var(--text);font-weight:500;}
+.hero-kpis{display:flex;flex-wrap:wrap;gap:32px;}
+.kpi-block{display:flex;flex-direction:column;gap:4px;}
+.kpi-n{font-size:clamp(28px,3.5vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1;}
+.kpi-l{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+
+/* ── CONTENT ── */
+.page-body{max-width:1100px;margin:0 auto;padding:0 24px;}
+.section{padding:72px 24px;border-top:1px solid var(--border);max-width:1100px;margin:0 auto;}
+
+.sec-eyebrow{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.sec-h{font-size:clamp(26px,3vw,38px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-bottom:24px;color:var(--text);}
+.sec-body{font-size:15px;color:var(--muted2);line-height:1.75;margin-bottom:14px;max-width:720px;}
+
+/* ── CARDS GRID ── */
+.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:32px;}
+.cards-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:32px;}
+.cards-4{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:32px;}
+@media(max-width:640px){.cards-2,.cards-3,.cards-4{grid-template-columns:1fr;}}
+
+.info-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:24px 28px;transition:border-color .25s;
+}
+.info-card:hover{border-color:#3f3f46;}
+.ic-label{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.ic-label.accent{color:var(--accent);}
+.ic-label.muted{color:var(--muted);}
+.ic-text{font-size:14px;color:var(--muted2);line-height:1.6;}
+
+/* ── PHASE DEMO GRID ── */
+.phase-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:24px;
+}
+@media(max-width:640px){ .phase-grid{ grid-template-columns:1fr; } }
+.phase-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+}
+.phase-card-header{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 20px 14px;
+  border-bottom:1px solid var(--border);
+}
+.phase-card-num{
+  font-family:'DM Mono',monospace;font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+}
+.phase-card-title{
+  font-size:14px;font-weight:600;color:var(--text);
+}
+/* iPhone wrapper inside phase card */
+.phase-phone-wrap{
+  display:flex;justify-content:center;
+  padding:28px 20px 32px;
+  background:var(--bg);
+}
+.phase-phone-wrap .iphone{ width:264px; }
+/* 5-video collage for Phase 03 */
+.phase-collage{
+  display:flex;flex-direction:column;gap:6px;padding:16px;
+  background:var(--bg);
+}
+.collage-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+}
+.collage-grid video{
+  width:100%;aspect-ratio:15/11;object-fit:cover;
+  display:block;border-radius:8px;background:#111;
+}
+.collage-wide video{
+  width:100%;aspect-ratio:30/11;object-fit:cover;
+  display:block;border-radius:8px;background:#111;
+}
+
+.flow{display:grid;margin:32px 0;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.flow-3{grid-template-columns:1fr 1fr 1fr;}
+.flow-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+@media(max-width:640px){.flow-3,.flow-4{grid-template-columns:1fr;}}
+.flow-step{
+  padding:28px 24px;border-right:1px solid var(--border);
+  transition:background .2s;
+}
+.flow-step:last-child{border-right:none;}
+.flow-step.hi{background:rgba(255,255,255,.025);}
+@media(max-width:640px){.flow-step{border-right:none;border-bottom:1px solid var(--border);}.flow-step:last-child{border-bottom:none;}}
+.flow-num{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:10px;}
+.flow-title{font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px;color:var(--text);}
+.flow-desc{font-size:13px;color:var(--muted2);line-height:1.55;}
+
+/* ── IMPACT GRID ── */
+.impact-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:32px;}
+@media(max-width:640px){.impact-grid{grid-template-columns:1fr;}}
+.impact-cell{
+  background:var(--surface);border:1px solid var(--border);
+  padding:32px 28px;border-radius:0;
+}
+.impact-cell:first-child{border-radius:var(--r) 0 0 var(--r);}
+.impact-cell:last-child{border-radius:0 var(--r) var(--r) 0;}
+@media(max-width:640px){.impact-cell:first-child{border-radius:var(--r) var(--r) 0 0;}.impact-cell:last-child{border-radius:0 0 var(--r) var(--r);}}
+.impact-n{font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1;margin-bottom:8px;}
+.impact-l{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.impact-desc{font-size:12px;color:var(--muted2);}
+
+/* ── TEAM ── */
+.team-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:28px;}
+@media(max-width:720px){.team-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:400px){.team-grid{grid-template-columns:1fr;}}
+.team-cell{
+  background:var(--surface);border:1px solid var(--border);
+  padding:18px 20px;border-radius:var(--r);
+}
+.team-role{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.team-name{font-size:13px;font-weight:500;color:var(--text);}
+.team-name.hl{color:var(--accent);}
+
+/* ── TL;DR block ── */
+.tldr{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:36px 40px;margin-bottom:0;
+}
+.tldr-label{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.tldr-h{font-size:clamp(18px,2vw,24px);font-weight:600;letter-spacing:-.02em;color:var(--text);line-height:1.4;margin-bottom:16px;}
+.tldr-body{font-size:14px;color:var(--muted2);line-height:1.75;}
+
+/* ── VIDEO ── */
+.video-wrapper{
+  border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--border);background:#000;
+  position:relative;aspect-ratio:16/9;margin-top:32px;
+}
+/* if video is portrait (mobile recording), cap height and center */
+.case-video{ object-position:center center; }
+.video-placeholder{
+  position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;flex-direction:column;gap:12px;
+  background:var(--surface);z-index:1;transition:opacity .5s;
+}
+.video-placeholder.hidden{opacity:0;pointer-events:none;}
+.placeholder-glow{
+  position:absolute;width:50%;height:50%;border-radius:50%;
+  filter:blur(70px);opacity:.12;top:25%;left:25%;pointer-events:none;
+}
+.placeholder-label{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);z-index:2;}
+.placeholder-hint{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;z-index:2;}
+.placeholder-hint code{background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:4px;color:var(--muted2);}
+.case-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block;z-index:2;opacity:0;transition:opacity .6s ease;}
+.case-video.playing{opacity:1;}
+
+/* ── BOTTOM NAV ── */
+.case-nav{
+  max-width:1100px;margin:0 auto;
+  padding:48px 24px 80px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--border);
+  flex-wrap:wrap;gap:16px;
+}
+.cnav-link{
+  font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted2);text-decoration:none;
+  transition:color .2s;padding:10px 0;
+}
+.cnav-link:hover{color:var(--text);}
+
+/* ── REVEAL ── */
+.reveal{opacity:1;transform:none;transition:opacity .7s ease,transform .7s ease;}
+body.js-ready .reveal{opacity:0;transform:translateY(20px);}
+body.js-ready .reveal.in{opacity:1;transform:none;}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+/* ── NUMBER HIGHLIGHTS — DM Mono ── */
+.stat-n, .kpi-n, .impact-n, .exp-n, .cm-val,
+.hero-h1, .contact-h { font-family:'DM Mono',monospace; }
+
+/* ── iPHONE 17 PRO MAX MOCKUP ── */
+.iphone-scene{
+  display:flex;align-items:center;justify-content:center;
+  padding:56px 24px 64px;margin-top:32px;position:relative;
+  background:radial-gradient(ellipse 65% 55% at 50% 50%,rgba(255,95,46,.07) 0%,transparent 70%);
+  border-radius:var(--r);border:1px solid var(--border);
+}
+
+.iphone{
+  position:relative;
+  width:264px;
+  height:554px; /* screen 248×538 → 375:813 ratio */
+  flex-shrink:0;
+  filter:
+    drop-shadow(0 0 0 1px rgba(255,255,255,.08))
+    drop-shadow(0 24px 56px rgba(0,0,0,.65))
+    drop-shadow(0 6px 16px rgba(0,0,0,.4));
+}
+
+/* outer titanium body */
+.iphone-body{
+  position:absolute;inset:0;
+  border-radius:40px;
+  background:conic-gradient(
+    from 135deg at 50% 50%,
+    #3a3a3c 0deg, #5a5a5e 45deg, #2e2e30 90deg,
+    #4a4a4e 135deg, #3a3a3c 180deg, #525256 225deg,
+    #2e2e30 270deg, #4e4e52 315deg, #3a3a3c 360deg
+  );
+  border:1.5px solid rgba(255,255,255,.14);
+}
+html.light .iphone-body{
+  background:conic-gradient(
+    from 135deg at 50% 50%,
+    #c8c8ca 0deg, #e8e8ea 45deg, #b4b4b6 90deg,
+    #d8d8da 135deg, #c4c4c6 180deg, #dcdcde 225deg,
+    #b8b8ba 270deg, #d0d0d2 315deg, #c8c8ca 360deg
+  );
+  border-color:rgba(0,0,0,.18);
+}
+
+/* rim inner bevel */
+.iphone-body::before{
+  content:'';position:absolute;
+  inset:2px;border-radius:38px;
+  background:linear-gradient(160deg,
+    rgba(255,255,255,.1) 0%,
+    rgba(255,255,255,.04) 25%,
+    transparent 50%,
+    rgba(0,0,0,.08) 75%,
+    rgba(0,0,0,.15) 100%
+  );
+  pointer-events:none;
+}
+
+/* screen glass */
+.iphone-screen{
+  position:absolute;
+  top:8px;left:8px;right:8px;bottom:8px;
+  background:#000;
+  border-radius:32px;
+  overflow:hidden;
+}
+
+/* video fills screen */
+.iphone-video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;
+  opacity:0;transition:opacity .6s ease;
+  border-radius:32px;z-index:1;
+}
+.iphone-video.playing{ opacity:1; }
+
+/* placeholder inside screen */
+.iphone-placeholder{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;background:#080808;border-radius:32px;
+  transition:opacity .5s;
+}
+.iphone-placeholder.hidden{ opacity:0;pointer-events:none; }
+.iph-glow{
+  position:absolute;width:55%;height:35%;background:#ff5f2e;
+  border-radius:50%;filter:blur(48px);opacity:.1;
+  top:32%;left:22%;pointer-events:none;
+}
+.iph-label{
+  font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.25);z-index:2;
+}
+.iph-hint{
+  font-size:12px;color:rgba(255,255,255,.15);
+  font-family:'DM Mono',monospace;text-align:center;
+  padding:0 20px;line-height:1.6;z-index:2;
+}
+
+/* Dynamic Island — sized for 248px screen width */
+.dynamic-island{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:72px;height:20px;
+  background:#000;border-radius:20px;
+  z-index:10;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.07);
+}
+
+/* screen sheen */
+.iphone-sheen{
+  position:absolute;top:0;left:0;right:0;height:45%;
+  background:linear-gradient(180deg,rgba(255,255,255,.05) 0%,transparent 100%);
+  border-radius:32px 32px 0 0;pointer-events:none;z-index:6;
+}
+
+/* ── BUTTONS ── */
+/* Power (right) */
+.btn-power{
+  position:absolute;right:-2.5px;top:108px;
+  width:2.5px;height:68px;
+  background:linear-gradient(180deg,#484848,#383838);
+  border-radius:0 3px 3px 0;
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.06);
+}
+html.light .btn-power{ background:linear-gradient(180deg,#c0c0c2,#b0b0b2); }
+
+/* Camera Control (right, below power — NEW in 16/17) */
+.btn-cc{
+  position:absolute;right:-2.5px;top:200px;
+  width:2.5px;height:52px;
+  background:linear-gradient(180deg,#484848,#383838);
+  border-radius:0 3px 3px 0;
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.06);
+}
+html.light .btn-cc{ background:linear-gradient(180deg,#c0c0c2,#b0b0b2); }
+
+/* Action button (left, top) */
+.btn-action{
+  position:absolute;left:-2.5px;top:72px;
+  width:2.5px;height:32px;
+  background:linear-gradient(180deg,#484848,#383838);
+  border-radius:3px 0 0 3px;
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.06);
+}
+html.light .btn-action{ background:linear-gradient(180deg,#c0c0c2,#b0b0b2); }
+
+/* Volume up (left) */
+.btn-vol-up{
+  position:absolute;left:-2.5px;top:118px;
+  width:2.5px;height:52px;
+  background:linear-gradient(180deg,#484848,#383838);
+  border-radius:3px 0 0 3px;
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.06);
+}
+html.light .btn-vol-up{ background:linear-gradient(180deg,#c0c0c2,#b0b0b2); }
+
+/* Volume down (left) */
+.btn-vol-dn{
+  position:absolute;left:-2.5px;top:180px;
+  width:2.5px;height:52px;
+  background:linear-gradient(180deg,#484848,#383838);
+  border-radius:3px 0 0 3px;
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.06);
+}
+html.light .btn-vol-dn{ background:linear-gradient(180deg,#c0c0c2,#b0b0b2); }
+
+
+
+.nav-logo-svg{
+  color:var(--text);
+  transition:color .2s, opacity .2s;
+  display:block;
+  flex-shrink:0;
+}
+a:hover .nav-logo-svg{ opacity:.7; }
+
+html.light 
+
+/* theme toggle */
+html.light 
+html.light 
+html.light 
+html.light 
+
+/* ── THEME TOGGLE ── */
+.theme-switch{display:flex;align-items:center;padding:0 6px 0 10px;border-left:1px solid rgba(255,255,255,.1);margin-left:6px;}
+html.light .theme-switch{border-left-color:rgba(0,0,0,.1);}
+.sw-track{
+  position:relative;display:flex;align-items:center;
+  width:52px;height:26px;
+  background:#1e1e22;border:1px solid rgba(255,255,255,.15);border-radius:100px;
+  padding:0;cursor:pointer;flex-shrink:0;
+  transition:background .3s,border-color .3s;
+}
+.sw-track:hover{border-color:rgba(255,255,255,.3);}
+html.light .sw-track{background:#e2e2e6;border-color:rgba(0,0,0,.12);}
+html.light .sw-track:hover{border-color:rgba(0,0,0,.25);}
+.sw-icon-moon,.sw-icon-sun{
+  position:absolute;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;
+  width:16px;height:16px;pointer-events:none;transition:opacity .25s,color .25s;
+}
+.sw-icon-moon{left:5px;color:#a1a1aa;}
+.sw-icon-sun{right:5px;color:#a1a1aa;}
+/* dark mode: moon bright, sun dim */
+.sw-icon-moon{opacity:1;}
+.sw-icon-sun{opacity:.35;}
+/* light mode: sun bright, moon dim */
+html.light .sw-icon-moon{opacity:.35;}
+html.light .sw-icon-sun{opacity:1;color:#f59e0b;}
+.sw-thumb{
+  position:absolute;top:3px;left:3px;
+  width:18px;height:18px;
+  background:#ffffff;border-radius:50%;
+  pointer-events:none;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s;
+  box-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+html.light .sw-thumb{transform:translateX(26px);background:#09090b;}
+</style>
+<style>
+:root{--accent:#ff5f2e;}
+.eyebrow-dot{background:var(--accent);}
+.kpi-n{color:var(--accent);}
+.ic-label.accent{color:var(--accent);}
+.info-card:hover{border-color:rgba(255,95,46,.35);}
+.flow-step.hi{background:rgba(255,95,46,.05);}
+.impact-n{color:var(--accent);}
+
+/* ══════════════════════════════════════
+   RESPONSIVE — CASE STUDY
+══════════════════════════════════════ */
+
+/* ── Tablet (≤860px) ── */
+@media(max-width:860px){
+  .hero{ padding:120px 20px 60px; }
+  .hero-meta{ width:100%; }
+  .meta-item{ flex:1 1 40%; border-bottom:1px solid var(--border); }
+  .meta-item:last-child{ border-right:none; }
+  .flow-4{ grid-template-columns:1fr 1fr; }
+  .flow-3{ grid-template-columns:1fr 1fr 1fr; }
+
+  .impact-grid{ grid-template-columns:1fr 1fr; }
+  .impact-cell:first-child{ border-radius:var(--r) 0 0 0; }
+  .impact-cell:last-child{ border-radius:0 0 var(--r) 0; }
+  .team-grid{ grid-template-columns:repeat(3,1fr); }
+}
+
+/* ── Mobile (≤640px) ── */
+@media(max-width:640px){
+  /* nav: simplify pill on mobile */
+  nav{
+    top:12px;
+    padding:6px 6px 6px 14px;
+    max-width:calc(100vw - 24px);
+    gap:0;
+  }
+  .nav-logo{ font-size:13px; margin-right:6px; }
+  .nav-case{ display:none; }
+  .nav-back{ font-size:12px; padding:6px 10px; }
+  .nav-cta{ font-size:12px; padding:7px 12px; margin-left:4px; }
+
+  /* theme switch */
+  
+html.light 
+
+  /* hero */
+  .hero{ padding:88px 16px 48px; min-height:auto; }
+  .hero-eyebrow{ font-size:12px; padding:4px 12px; }
+  .hero-sub{ font-size:14px; }
+  .hero-meta{
+    width:100%;
+    border-radius:var(--r);
+  }
+  .meta-item{
+    flex:1 1 calc(50% - 1px);
+    padding:12px 16px;
+    border-bottom:1px solid var(--border);
+  }
+  .meta-item:nth-child(2n){ border-right:none; }
+  .meta-item:nth-last-child(-n+2){ border-bottom:none; }
+  .hero-kpis{ gap:20px; flex-wrap:wrap; }
+  .kpi-block{ min-width:80px; }
+
+  /* tldr */
+  .tldr{ padding:24px 20px; }
+  .tldr-h{ font-size:17px; }
+
+  /* sections */
+  .section{ padding:48px 16px; }
+  .sec-h{ font-size:clamp(22px,5vw,32px); }
+
+  /* flow strips: always single col on mobile */
+  .flow-3,.flow-4{
+    grid-template-columns:1fr;
+  }
+  .flow-step{
+    border-right:none;
+    border-bottom:1px solid var(--border);
+  }
+  .flow-step:last-child{ border-bottom:none; }
+
+  /* cards */
+  .cards-2,.cards-3,.cards-4{ grid-template-columns:1fr; }
+
+  /* impact: single col */
+  .impact-grid{ grid-template-columns:1fr; }
+  .impact-cell:first-child{ border-radius:var(--r) var(--r) 0 0; }
+  .impact-cell:last-child{ border-radius:0 0 var(--r) var(--r); }
+  .impact-cell{ padding:24px 20px; }
+  .impact-n{ font-size:clamp(28px,8vw,40px); }
+
+  /* team */
+  .team-grid{ grid-template-columns:1fr 1fr; }
+
+  /* video */
+  .video-wrapper{ border-radius:8px; }
+
+  /* bottom nav */
+  .case-nav{
+    padding:32px 16px 56px;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+  }
+  .cnav-link{ font-size:12px; }
+}
+
+/* ── Small mobile (≤380px) ── */
+@media(max-width:380px){
+  .hero-meta{ border-radius:var(--r); }
+  .meta-item{ flex:1 1 100%; border-right:none; }
+  .team-grid{ grid-template-columns:1fr; }
+  .hero-kpis{ gap:16px; }
+}
+</style>
+<script src="theme.js"></script>
+</head>
+<body>
+
+<nav>
+  <a href="portfolio.html" class="nav-logo"><svg class="nav-logo-svg" width="28" height="28" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 0C53.8391 0 60.7871 9.63939 57.6758 18.9736L50.667 40H61L58.8906 46.3252C56.168 54.4914 48.5261 59.9999 39.918 60H31V59.9492C30.5317 59.9823 30.0598 60 29.585 60H24L44 0Z" fill="currentColor"/><path d="M15.4415 21.6754C18.1638 13.5086 25.8066 8 34.4152 8H40L20 68C10.1608 68 3.21313 58.3606 6.32456 49.0263L15.4415 21.6754Z" fill="currentColor"/></svg></a>
+  <span class="nav-case">03 / LivePlus</span>
+  <a href="portfolio.html" class="nav-back">All Work</a>
+  <div class="theme-switch" id="themeSwInline">
+  <button class="sw-track" id="swBtn" aria-label="Toggle theme">
+    <span class="sw-icon-moon"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+    <span class="sw-icon-sun"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <div class="sw-thumb"></div>
+  </button>
+</div></button><svg class="sw-icon si-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  </div>
+  <a href="case-04.html" class="nav-cta">Next →</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg" style="background:radial-gradient(ellipse 70% 55% at 60% 20%,rgba(255,95,46,.09) 0%,transparent 65%);"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><span class="eyebrow-dot"></span>Case Study 03 · LivePlus · Nov 2024</div>
+    <h1 class="hero-h1">A Livestream Hub<br>Built to Convert.</h1>
+    <p class="hero-sub">Non-betting livestream app designed to convert sports enthusiasm into sportsbook wagering — 0→1 acquisition funnel for ArenaPlus.</p>
+    <div class="hero-meta">
+      <div class="meta-item"><div class="meta-label">Role</div><div class="meta-val">Product Designer</div></div>
+      <div class="meta-item"><div class="meta-label">Platform</div><div class="meta-val">Mobile App</div></div>
+      <div class="meta-item"><div class="meta-label">Timeline</div><div class="meta-val">Nov 2024</div></div>
+      <div class="meta-item"><div class="meta-label">Domain</div><div class="meta-val">Livestream · iGaming</div></div>
+    </div>
+    <div class="hero-kpis">
+      <div class="kpi-block"><div class="kpi-n">~100k</div><div class="kpi-l">Daily Active Users</div></div>
+      <div class="kpi-block"><div class="kpi-n">~68%</div><div class="kpi-l">Weekly Retention</div></div>
+      <div class="kpi-block"><div class="kpi-n">~26%</div><div class="kpi-l">Converted to Sportsbook</div></div>
+    </div>
+  </div>
+</div>
+
+
+<section class="section">
+  <div class="sec-eyebrow">Prototype Demo</div>
+  <h2 class="sec-h reveal">See it in motion</h2>
+  <div class="iphone-scene reveal d1">
+
+    <div class="iphone">
+      <!-- titanium body -->
+      <div class="iphone-body"></div>
+
+      <!-- buttons: right side -->
+      <div class="btn-power"></div>
+      <div class="btn-cc"></div>
+
+      <!-- buttons: left side -->
+      <div class="btn-action"></div>
+      <div class="btn-vol-up"></div>
+      <div class="btn-vol-dn"></div>
+
+      <!-- screen -->
+      <div class="iphone-screen">
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island"></div>
+
+        <!-- placeholder -->
+        <div class="iphone-placeholder" id="placeholder3">
+          <div class="iph-glow"></div>
+          <div class="iph-label">Screen Recording</div>
+          <div class="iph-hint">videos/project-03.mov</div>
+        </div>
+
+        <!-- video -->
+        <video id="demoVideo3" class="iphone-video"
+          src="videos/project-03.mov"
+          muted playsinline loop autoplay preload="auto">
+        </video>
+
+        <!-- screen sheen -->
+        <div class="iphone-sheen"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="sec-eyebrow">TL;DR</div>
+  <div class="tldr reveal">
+    <div class="tldr-label">Summary</div>
+    <div class="tldr-h">In a market where sports interest is high but betting intent is uneven, LivePlus was designed as a 0→1 acquisition funnel.</div>
+    <p class="tldr-body">To keep trust and compliance, LivePlus remains strictly non-betting. I designed it as a conversion-aware livestream experience: users come for free live sports + community energy, then we surface betting intent through odds cards and opt-in redirects to ArenaPlus.</p>
+    <p class="tldr-body" style="margin-top:10px;">The ultimate objective: convert this traffic into business acquisitions and customer conversions within the ArenaPlus platform. LivePlus = content. ArenaPlus = wagering. Clean separation, powerful bridge.</p>
+  </div>
+  <div class="team-grid reveal d1">
+    <div class="team-cell"><div class="team-role">Project Lead</div><div class="team-name">Danny Z</div></div>
+    <div class="team-cell"><div class="team-role">Product Manager</div><div class="team-name">Archer</div></div>
+    <div class="team-cell"><div class="team-role">Product Designer</div><div class="team-name hl">Liam L</div></div>
+    <div class="team-cell"><div class="team-role">Dev &amp; QA</div><div class="team-name">Outsourced</div></div>
+    <div class="team-cell"><div class="team-role">Operations</div><div class="team-name">Wawa / Derek / Serena</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="sec-eyebrow">The 4-Phase Funnel</div>
+  <h2 class="sec-h reveal">Acquisition → Retention → Conversion → Referrals</h2>
+  <div class="flow flow-4 reveal d1">
+    <div class="flow-step hi"><div class="flow-num">Phase 01</div><div class="flow-title">Acquisition</div><div class="flow-desc">Free live sports draws sports fans who wouldn't engage with a betting app directly</div></div>
+    <div class="flow-step hi"><div class="flow-num">Phase 02</div><div class="flow-title">Retention</div><div class="flow-desc">Streamer community + social habit loop keeps users returning. ~68% weekly retention</div></div>
+    <div class="flow-step hi"><div class="flow-num">Phase 03</div><div class="flow-title">Conversion</div><div class="flow-desc">Odds cards + opt-in redirect create intent bridge to ArenaPlus. ~26% converted</div></div>
+    <div class="flow-step hi"><div class="flow-num">Phase 04</div><div class="flow-title">Referrals</div><div class="flow-desc">Creator flywheel: streamers build fanbase → fanbase returns → stream grows</div></div>
+  </div>
+
+  <div class="phase-grid reveal d2">
+
+    <!-- Phase 01 — iPhone frame -->
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-card-num">Phase 01</span>
+        <span class="phase-card-title">Acquisition</span>
+      </div>
+      <div class="phase-phone-wrap">
+        <div class="iphone">
+          <div class="iphone-body"></div>
+          <div class="btn-power"></div><div class="btn-cc"></div><div class="btn-action"></div>
+          <div class="btn-vol-up"></div><div class="btn-vol-dn"></div>
+          <div class="iphone-screen">
+            <div class="dynamic-island"></div>
+            <div class="iphone-placeholder" id="ph01P">
+              <div class="iph-glow" style="background:#ff5f2e"></div>
+              <div class="iph-label">Acquisition</div>
+              <div class="iph-hint">videos/phase-01-acquisition.mov</div>
+            </div>
+            <video id="ph01V" class="iphone-video" src="videos/phase-01-acquisition.mov" muted playsinline loop autoplay preload="auto"></video>
+            <div class="iphone-sheen"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 02 — iPhone frame -->
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-card-num">Phase 02</span>
+        <span class="phase-card-title">Retention</span>
+      </div>
+      <div class="phase-phone-wrap">
+        <div class="iphone">
+          <div class="iphone-body"></div>
+          <div class="btn-power"></div><div class="btn-cc"></div><div class="btn-action"></div>
+          <div class="btn-vol-up"></div><div class="btn-vol-dn"></div>
+          <div class="iphone-screen">
+            <div class="dynamic-island"></div>
+            <div class="iphone-placeholder" id="ph02P">
+              <div class="iph-glow" style="background:#ff5f2e"></div>
+              <div class="iph-label">Retention</div>
+              <div class="iph-hint">videos/phase-02-retention.mov</div>
+            </div>
+            <video id="ph02V" class="iphone-video" src="videos/phase-02-retention.mov" muted playsinline loop autoplay preload="auto"></video>
+            <div class="iphone-sheen"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 03 — 5-video collage, no phone frame -->
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-card-num">Phase 03</span>
+        <span class="phase-card-title">Conversion</span>
+      </div>
+      <div class="phase-collage">
+        <div class="collage-grid">
+          <video src="videos/phase-03a.mov" muted playsinline loop autoplay preload="auto"></video>
+          <video src="videos/phase-03b.mov" muted playsinline loop autoplay preload="auto"></video>
+          <video src="videos/phase-03c.mov" muted playsinline loop autoplay preload="auto"></video>
+          <video src="videos/phase-03d.mov" muted playsinline loop autoplay preload="auto"></video>
+        </div>
+        <div class="collage-wide">
+          <video src="videos/phase-03e.mov" muted playsinline loop autoplay preload="auto"></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 04 — iPhone frame -->
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-card-num">Phase 04</span>
+        <span class="phase-card-title">Referrals</span>
+      </div>
+      <div class="phase-phone-wrap">
+        <div class="iphone">
+          <div class="iphone-body"></div>
+          <div class="btn-power"></div><div class="btn-cc"></div><div class="btn-action"></div>
+          <div class="btn-vol-up"></div><div class="btn-vol-dn"></div>
+          <div class="iphone-screen">
+            <div class="dynamic-island"></div>
+            <div class="iphone-placeholder" id="ph04P">
+              <div class="iph-glow" style="background:#ff5f2e"></div>
+              <div class="iph-label">Referrals</div>
+              <div class="iph-hint">videos/phase-04-referrals.mov</div>
+            </div>
+            <video id="ph04V" class="iphone-video" src="videos/phase-04-referrals.mov" muted playsinline loop autoplay preload="auto"></video>
+            <div class="iphone-sheen"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="sec-eyebrow">Key Insight</div>
+  <h2 class="sec-h reveal">Creator flywheel: Streamers build fanbase → fanbase returns → stream grows</h2>
+  <div class="cards-2 reveal d1">
+    <div class="info-card"><div class="ic-label accent">Insight 01</div><div class="ic-text">Pro insights turn content into "actionable value" — a performance-based system built on streamer credibility and fan trust</div></div>
+    <div class="info-card"><div class="ic-label accent">Insight 02</div><div class="ic-text">As streamers share tips and interact, users feel recognized and stay loyal. The streamer-fan dynamic drives ~68% weekly retention</div></div>
+    <div class="info-card"><div class="ic-label accent">Strategy 01</div><div class="ic-text">LivePlus enhances the MABD data for sports enthusiast demographic with the lowest cost-per-acquisition vs paid channels</div></div>
+    <div class="info-card"><div class="ic-label accent">Strategy 02</div><div class="ic-text">Clear bridge to conversion: tips naturally create betting intent. The odds card surfaces it exactly when intent is highest</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="sec-eyebrow">Impact</div>
+  <h2 class="sec-h reveal">Post-launch performance</h2>
+  <div class="impact-grid reveal d1">
+    <div class="impact-cell"><div class="impact-n">~100k</div><div class="impact-l">Daily Active Users</div><div class="impact-desc">Organic growth through livestream hook</div></div>
+    <div class="impact-cell"><div class="impact-n">~68%</div><div class="impact-l">Weekly Retention</div><div class="impact-desc">±7% — social habit loop working</div></div>
+    <div class="impact-cell"><div class="impact-n">~26%</div><div class="impact-l">Sportsbook Converts</div><div class="impact-desc">LivePlus users converted to ArenaPlus bettors</div></div>
+  </div>
+</section>
+
+<div class="case-nav">
+  <a href="case-02.html" class="cnav-link">← Core Bet Flow</a>
+  <a href="case-04.html" class="cnav-link">Next: MEXC CEX →</a>
+</div>
+
+<script>
+  document.body.classList.add('js-ready');
+  const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); }), {threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+<script>
+  (function() {
+    var v = document.getElementById('demoVideo3');
+    var p = document.getElementById('placeholder3');
+    if (!v) return;
+
+    v.addEventListener('canplay', function() {
+      v.classList.add('playing');
+      if (p) p.classList.add('hidden');
+    });
+
+    v.addEventListener('error', function() {
+      if (p) { p.style.opacity = '1'; p.style.pointerEvents = 'auto'; }
+    });
+
+    v.play().catch(function() {
+      document.addEventListener('click', function r() {
+        v.play().catch(function(){});
+        document.removeEventListener('click', r);
+      }, {once: true});
+    });
+  })();</script>
+
+<script>
+// Phase 01, 02, 04 — iPhone videos
+['ph01','ph02','ph04'].forEach(function(id){
+  (function(){
+    var v=document.getElementById(id+'V');
+    var p=document.getElementById(id+'P');
+    if(!v)return;
+    function show(){v.classList.add('playing');if(p)p.classList.add('hidden');}
+    v.addEventListener('canplay',show);v.addEventListener('loadeddata',show);v.addEventListener('canplaythrough',show);
+    v.play().catch(function(){document.addEventListener('click',function r(){v.play().catch(function(){});document.removeEventListener('click',r);},{once:true});});
+  })();
+});
+// Phase 03 — collage videos
+document.querySelectorAll('.phase-collage video').forEach(function(v){
+  v.play().catch(function(){document.addEventListener('click',function r(){v.play().catch(function(){});document.removeEventListener('click',r);},{once:true});});
+});
+</script>
+
+<!-- THEME SWITCH (inline for compatibility) -->
+<style>
+html.light 
+html.light 
+html.light 
+html.light 
+html.light 
+html.light 
+</style>
+<script>
+(function(){
+  var html=document.documentElement;
+  function gs(){try{return localStorage.getItem('theme');}catch(e){return null;}}
+  function ss(v){try{localStorage.setItem('theme',v);}catch(e){}}
+  var saved=gs(), dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;
+  if(saved==='light'||(!saved&&!dark)) html.classList.add('light');
+  function wire(){
+    var btn=document.getElementById('swBtn');
+    if(btn) btn.addEventListener('click',function(){
+      html.classList.toggle('light');
+      ss(html.classList.contains('light')?'light':'dark');
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wire);
+  else wire();
+})();
+</script>
+</body>
+</html>
