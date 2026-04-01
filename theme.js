@@ -10,9 +10,10 @@
 
   /* ── 2. INJECT CSS ── */
   var css = [
-    /* switch widget */
-    '.theme-switch{position:fixed;top:18px;right:24px;z-index:9000;display:flex;align-items:center;gap:7px;}',
-    '@media(max-width:640px){.theme-switch{top:auto;bottom:24px;right:16px;background:var(--surface,#18181b);border:1px solid var(--border,#27272a);border-radius:999px;padding:6px 10px;box-shadow:0 4px 16px rgba(0,0,0,.3);}}',
+    /* switch widget — only the body-level injected switch gets fixed positioning */
+    'body > .theme-switch{position:fixed;top:18px;right:24px;z-index:9000;display:flex;align-items:center;gap:7px;}',
+    '.theme-switch{display:flex;align-items:center;gap:7px;}',
+    '@media(max-width:640px){body > .theme-switch{top:auto;bottom:24px;right:16px;background:var(--surface,#18181b);border:1px solid var(--border,#27272a);border-radius:999px;padding:6px 10px;box-shadow:0 4px 16px rgba(0,0,0,.3);}}',
     '.sw-icon{width:14px;height:14px;color:#71717a;transition:color .25s;flex-shrink:0;pointer-events:none;}',
     'html.light .sw-icon.si-moon{color:#a1a1aa;}',
     'html.light .sw-icon.si-sun{color:#f59e0b;}',

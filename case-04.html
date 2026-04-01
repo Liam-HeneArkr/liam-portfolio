@@ -548,6 +548,7 @@ html.light
 html.light 
 
 /* ── THEME TOGGLE ── */
+nav .theme-switch{position:static !important;top:auto !important;right:auto !important;z-index:auto !important;background:none !important;border:none !important;box-shadow:none !important;padding:0 !important;}
 .theme-switch{display:flex;align-items:center;padding:0 6px 0 10px;border-left:1px solid rgba(255,255,255,.1);margin-left:6px;}
 html.light .theme-switch{border-left-color:rgba(0,0,0,.1);}
 .sw-track{
@@ -622,18 +623,18 @@ html.light .ec-timer-num{ color:rgba(61,143,255,.8); }
 <body>
 
 <nav>
-  <a href="portfolio.html" class="nav-logo"><svg class="nav-logo-svg" width="28" height="28" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 0C53.8391 0 60.7871 9.63939 57.6758 18.9736L50.667 40H61L58.8906 46.3252C56.168 54.4914 48.5261 59.9999 39.918 60H31V59.9492C30.5317 59.9823 30.0598 60 29.585 60H24L44 0Z" fill="currentColor"/><path d="M15.4415 21.6754C18.1638 13.5086 25.8066 8 34.4152 8H40L20 68C10.1608 68 3.21313 58.3606 6.32456 49.0263L15.4415 21.6754Z" fill="currentColor"/></svg></a>
+  <a href="index.html" class="nav-logo"><svg class="nav-logo-svg" width="28" height="28" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M44 0C53.8391 0 60.7871 9.63939 57.6758 18.9736L50.667 40H61L58.8906 46.3252C56.168 54.4914 48.5261 59.9999 39.918 60H31V59.9492C30.5317 59.9823 30.0598 60 29.585 60H24L44 0Z" fill="currentColor"/><path d="M15.4415 21.6754C18.1638 13.5086 25.8066 8 34.4152 8H40L20 68C10.1608 68 3.21313 58.3606 6.32456 49.0263L15.4415 21.6754Z" fill="currentColor"/></svg></a>
   <span class="nav-case">04 / MEXC</span>
-  <a href="portfolio.html" class="nav-back">All Work</a>
+  <a href="index.html" class="nav-back">All Work</a>
   <div class="theme-switch" id="themeSwInline">
   <button class="sw-track" id="swBtn" aria-label="Toggle theme">
     <span class="sw-icon-moon"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
     <span class="sw-icon-sun"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
     <div class="sw-thumb"></div>
   </button>
-</div></button><svg class="sw-icon si-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
   </div>
-  <a href="portfolio.html" class="nav-cta">All Work →</a>
+
+  <a href="index.html" class="nav-cta">All Work →</a>
 </nav>
 
 <div class="hero">
@@ -957,7 +958,7 @@ html.light .ec-timer-num{ color:rgba(61,143,255,.8); }
 
 <div class="case-nav">
   <a href="case-03.html" class="cnav-link">← LivePlus</a>
-  <a href="portfolio.html" class="cnav-link">Back to All Work →</a>
+  <a href="/" class="cnav-link">Back to All Work →</a>
 </div>
 
 <script>
